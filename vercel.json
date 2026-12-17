@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "functions": {
+    "api/admin.js": {
+      "includeFiles": "admin.html"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/admin?route=page"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/api/admin?route=page"
+    },
+    {
+      "source": "/api/admin/arizalar",
+      "destination": "/api/admin?route=arizalar"
+    },
+    {
+      "source": "/api/admin/arizalar/:id/holat",
+      "destination": "/api/admin?route=holat&id=:id"
+    },
+    {
+      "source": "/api/admin/arizalar/:id",
+      "destination": "/api/admin?route=ariza&id=:id"
+    },
+    {
+      "source": "/api/admin/csv",
+      "destination": "/api/admin?route=csv"
+    }
+  ]
+}

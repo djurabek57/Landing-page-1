@@ -1,4 +1,5 @@
 import https from "node:https";
+import { saqlashAriza } from "../db.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const LIMITS = {
@@ -158,7 +159,7 @@ function sendTelegramMessage(botToken, chatId, text) {
 }
 
 /**
- * Validates and forwards landing page consultation requests to Telegram.
+ * Validates, saves consultation requests to SQLite, and forwards them to Telegram.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -203,19 +204,35 @@ export default async function handler(req, res) {
     });
   }
 
+  const { ism, telefon, xizmat, izoh } = validation.data;
+
+  let saved;
+  try {
+    saved = await saqlashAriza({ ism, telefon, xizmat, izoh });
+  } catch (err) {
+    console.error("Bazaga saqlash xatosi:", err.message);
+    return sendJson(res, 500, {
+      ok: false,
+      error: "Arizani saqlashda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring."
+    });
+  }
+
   const botToken = normalizeString(process.env.BOT_TOKEN);
   const chatId = normalizeString(process.env.CHAT_ID);
 
   if (!botToken || !chatId) {
-    return sendJson(res, 500, {
-      ok: false,
-      error: "Server sozlamalari to'liq emas (.env faylida BOT_TOKEN va CHAT_ID tekshiring)."
+    console.warn(
+      `Ariza #${saved.id} bazaga saqlandi, lekin BOT_TOKEN yoki CHAT_ID sozlanmagan.`
+    );
+    return sendJson(res, 200, {
+      ok: true,
+      id: saved.id,
+      message: "Arizangiz qabul qilindi va saqlandi."
     });
   }
 
-  const { ism, telefon, xizmat, izoh } = validation.data;
   const telegramText = [
-    "Yangi ariza",
+    `Yangi ariza #${saved.id}`,
     "",
     `Ism: ${ism}`,
     `Telefon: ${telefon}`,
@@ -227,13 +244,15 @@ export default async function handler(req, res) {
     await sendTelegramMessage(botToken, chatId, telegramText);
     return sendJson(res, 200, {
       ok: true,
+      id: saved.id,
       message: "Arizangiz muvaffaqiyatli yuborildi!"
     });
   } catch (err) {
-    console.error("Telegram yuborish xatosi:", err.message);
-    return sendJson(res, 502, {
-      ok: false,
-      error: "Arizani yuborishda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring."
+    console.error(`Telegram yuborish xatosi (#${saved.id}):`, err.message);
+    return sendJson(res, 200, {
+      ok: true,
+      id: saved.id,
+      message: "Arizangiz qabul qilindi va saqlandi."
     });
   }
 }

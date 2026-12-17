@@ -1,0 +1,6 @@
+local-server.js
+data/
+.env
+arizalar.db
+arizalar.db-wal
+arizalar.db-shm

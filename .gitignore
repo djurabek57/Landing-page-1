@@ -1,2 +1,5 @@
 .env
 node_modules/
+arizalar.db
+arizalar.db-wal
+arizalar.db-shm

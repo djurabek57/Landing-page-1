@@ -192,15 +192,31 @@
       color: var(--green-400);
     }
 
+    .nav-links .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background-color: var(--green-500);
+      color: var(--navy-950);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+      transition: background-color var(--transition), box-shadow var(--transition);
+    }
+
+    .nav-links .nav-cta:hover {
+      background-color: var(--green-400);
+      color: var(--navy-950);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36);
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-
-    .header-cta {
-      padding: 10px 18px;
-      font-size: 0.9rem;
+      margin-left: auto;
     }
 
     .menu-toggle {
@@ -211,6 +227,8 @@
       width: 42px;
       height: 42px;
       border-radius: var(--radius-sm);
+      font-size: 1.3rem;
+      line-height: 1;
       align-items: center;
       justify-content: center;
       cursor: pointer;
@@ -224,16 +242,11 @@
       padding: 16px 20px 22px;
     }
 
-    .mobile-nav.is-open {
-      display: block;
-    }
-
     .mobile-nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
     }
 
     .mobile-nav-list a {
@@ -249,8 +262,17 @@
       color: var(--green-400);
     }
 
-    .mobile-nav .btn {
+    .mobile-nav-list a.btn-primary {
+      display: inline-flex;
       width: 100%;
+      margin-top: 6px;
+      color: var(--navy-950);
+      background-color: var(--green-500);
+    }
+
+    .mobile-nav-list a.btn-primary:hover {
+      background-color: var(--green-400);
+      color: var(--navy-950);
     }
 
     /* Hero Section */
@@ -398,6 +420,7 @@
     /* Section Base */
     .section {
       padding: 80px 0;
+      scroll-margin-top: 72px;
     }
 
     .section-soft {
@@ -835,14 +858,17 @@
       }
     }
 
-    @media (max-width: 720px) {
-      .nav-links,
-      .header-cta {
+    @media (max-width: 700px) {
+      .desktop-nav {
         display: none;
       }
 
       .menu-toggle {
         display: inline-flex;
+      }
+
+      .mobile-nav.is-open {
+        display: block;
       }
 
       .hero {
@@ -885,16 +911,15 @@
         <span>Balans Plus</span>
       </a>
 
-      <nav aria-label="Asosiy navigatsiya">
-        <ul class="nav-links">
-          <li><a href="#xizmatlar">Xizmatlar</a></li>
-          <li><a href="#nega-biz">Nega biz</a></li>
-          <li><a href="#ariza">Konsultatsiya</a></li>
-        </ul>
-      </nav>
-
       <div class="header-actions">
-        <a href="#ariza" class="btn btn-primary header-cta">Bepul konsultatsiya</a>
+        <nav class="desktop-nav" aria-label="Asosiy navigatsiya">
+          <ul class="nav-links">
+            <li><a href="#xizmatlar">Xizmatlar</a></li>
+            <li><a href="#nega-biz">Nega biz</a></li>
+            <li><a href="#ariza" class="nav-cta">Ariza qoldirish</a></li>
+          </ul>
+        </nav>
+
         <button
           type="button"
           class="menu-toggle"
@@ -903,23 +928,18 @@
           aria-controls="mobileNav"
           aria-label="Menyuni ochish"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
+          <span aria-hidden="true">☰</span>
         </button>
       </div>
     </div>
 
-    <div class="mobile-nav" id="mobileNav">
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobil navigatsiya">
       <ul class="mobile-nav-list">
         <li><a href="#xizmatlar" class="mobile-nav-link">Xizmatlar</a></li>
         <li><a href="#nega-biz" class="mobile-nav-link">Nega biz</a></li>
-        <li><a href="#ariza" class="mobile-nav-link">Konsultatsiya</a></li>
+        <li><a href="#ariza" class="btn btn-primary mobile-nav-link">Ariza qoldirish</a></li>
       </ul>
-      <a href="#ariza" class="btn btn-primary mobile-nav-link">Bepul konsultatsiya</a>
-    </div>
+    </nav>
   </header>
 
   <main id="top">
@@ -1341,11 +1361,12 @@
           </p>
         </div>
 
-        <ul class="footer-links">
-          <li><a href="#xizmatlar">Xizmatlar</a></li>
-          <li><a href="#nega-biz">Nega biz</a></li>
-          <li><a href="#ariza">Bepul konsultatsiya</a></li>
-        </ul>
+        <nav aria-label="Pastki menyu">
+          <ul class="footer-links">
+            <li><a href="#xizmatlar">Xizmatlar</a></li>
+            <li><a href="#ariza">Ariza</a></li>
+          </ul>
+        </nav>
       </div>
 
       <div class="footer-bottom">
@@ -1393,6 +1414,12 @@
 
       mobileNavLinks.forEach(function (link) {
         link.addEventListener("click", closeMobileMenu);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && mobileNav.classList.contains("is-open")) {
+          closeMobileMenu();
+        }
       });
 
       selectServiceBtns.forEach(function (btn) {
